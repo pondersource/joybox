@@ -37,7 +37,7 @@ On the left side of the interface, you can create, search, and select items. On 
 
 <div class="OLSKDecorNotice">
 
-Editing the same item on multiple devices at the same time can result in data loss. Editing different items should be safe.
+If you edit the same item on two devices at the same time, the version that reached your storage first is kept. The other device shows a message, where you can choose to use its version instead.
 
 </div>
 
@@ -133,10 +133,12 @@ This web app can be 'installed' and used as if it were a native mobile app (with
 2. Tap the More button <img height="22" valign="middle" alt="More button icon" src="/_shared/__external/OLSKUIAssets/_OLSKSharedAndroidMore.svg" />
 3. Tap *Add to home screen*
 
-# What are remoteStorage and Fission?
+# Where can I save my items?
 
-[remoteStorage](https://remotestorage.io) and [Fission](https://fission.codes) are open protocols for synchronizing data between multiple devices. Both take the level of control and flexibility of something like email and bring it to your personal data. You could think of it as a USB key for your documents that you can plug into websites to work on your stuff.
+Your items are saved in your browser. To use them on several devices, press the cloud button in the app and connect a storage that you choose:
 
-You can get a remoteStorage account for free from [5apps](https://5apps.com/storage/) or [host your own](https://remotestorage.io/servers).
-
-You can get a Fission account for free from [Fission Auth](https://auth.fission.codes) or [setup your own server](https://github.com/fission/fission).
+- [remoteStorage](https://remotestorage.io), an open protocol for keeping your own data in one place and using it from different apps. You can get an account from [5apps](https://5apps.com/storage/) or [host your own](https://remotestorage.io/servers). A [Nextcloud](https://nextcloud.com) with the remoteStorage app works too.
+- [Solid](https://solidproject.org), with an account called a Pod.
+- [Atomic](https://atomicdata.dev), in a drive of your own.
+- Linked Web Storage (LWS), a new standard. Most storages of this kind need a sign-in that this app does not have yet.
+- NextGraph, Dropbox, Google Drive or OneDrive.

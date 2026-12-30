@@ -4,6 +4,8 @@
 
 _A pinboard for audiovisual media_
 
+This is the Ponder Source fork of [rosano/joybox](https://github.com/rosano/joybox). It can save on remoteStorage, Nextcloud, Solid, Linked Web Storage, Atomic, NextGraph, Dropbox, Google Drive and OneDrive. [APP_NOTES.md](APP_NOTES.md) says what is different and how to test it.
+
 <a href="https://joybox.rosano.ca">Joybox</a> makes it simple to play media from multiple platforms in the same place. Read the <a href="https://joybox.rosano.ca/guide">guide</a> for more details.
 
 <a href="https://joybox.rosano.ca/play"><img alt="Open app" src="http://static.rosano.ca/_shared/_RCSAppButton.svg" /></a>
@@ -18,7 +20,7 @@ Routing, rendering markdown content, and serving pages is done via a Node.js ser
 
 (For a deeper dive, watch [the tutorial](https://ref.rosano.ca/01f62t5yseb053m024v1mczbzy)).
 
-Install [Node.js and npm](https://nodejs.org/en/download/), then:
+Install [Node.js 22 and npm](https://nodejs.org/en/download/), then:
 
 ```
 npm run setup
@@ -78,7 +80,7 @@ Help me keep creating projects that are public, accessible for free, and open-so
 
 ## License
 
-The code is released under a [Hippocratic License](https://firstdonoharm.dev), modified to exclude its use for surveillance capitalism and also to require large for-profit entities to purchase a paid license.
+The code is released under the [GNU Affero General Public License, version 3](LICENSE).
 
 ## Questions
 

@@ -80,11 +80,9 @@ const mod = {
 		Object.assign(panel.style, {
 			position: 'fixed',
 			right: '0',
-			bottom: options.bottom || '35px',
 			zIndex: 1000,
 			width: '370px',
 			maxWidth: '100%',
-			maxHeight: 'calc(100% - 45px)',
 			overflow: 'auto',
 			userSelect: 'text',
 		});
@@ -96,6 +94,7 @@ const mod = {
 
 			show () {
 				panel.hidden = false;
+				place();
 			},
 
 			hide () {
@@ -103,10 +102,20 @@ const mod = {
 			},
 
 			toggle () {
-				panel.hidden = !panel.hidden;
+				panel.hidden ? outputData.show() : outputData.hide();
 			},
 
 		};
+
+		// Right above the toolbar button, so that the same button can close it
+		const place = function () {
+			const button = document.querySelector(options.button || '.OLSKAppToolbarCloudButton');
+			const space = button ? Math.max(35, window.innerHeight - button.getBoundingClientRect().top + 5) : 35;
+
+			panel.style.bottom = `${ space }px`;
+			panel.style.maxHeight = `calc(100% - ${ space + 10 }px)`;
+		};
+		window.addEventListener('resize', place);
 
 		window.addEventListener('keydown', function (event) {
 			if (event.key === 'Escape' && !panel.hidden) {
