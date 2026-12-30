@@ -160,7 +160,7 @@ describe('JBXPlay_Misc', function () {
 		});
 
 		it('sets OLSKAproposFeedbackValue', function () {
-			browser.assert.attribute('.OLSKAproposFeedbackButton', 'href', `javascript:window.location.href = window.atob('${ browser.window.btoa('mailto:' + OLSKTestingFormatted(process.env.OLSK_APROPOS_FEEDBACK_EMAIL, process.env.ROCO_SHARED_PROJECT_ID)) }')`);
+			browser.assert.attribute('.OLSKAproposFeedbackButton', 'href', process.env.OLSK_REPO_URL + '/issues');
 		});
 
 		after(function () {
@@ -175,26 +175,6 @@ describe('JBXPlay_Misc', function () {
 			browser.assert.attribute('.OLSKAppToolbarGuideLink', 'href', OLSKTestingCanonical(require('../open-guide/controller.js').OLSKControllerRoutes().shift()));
 		});
 
-	});
-
-	describe('JBXPlayCloudToolbar', function test_JBXPlayCloudToolbar () {
-
-		before(function () {
-			return browser.pressButton('.OLSKAppToolbarCloudButton');
-		});
-
-		it('classes OLSKToolbar', function () {
-			browser.assert.hasClass(JBXPlayCloudToolbar, 'OLSKToolbar');
-		});
-
-		it('classes OLSKToolbarJustify', function () {
-			browser.assert.hasClass(JBXPlayCloudToolbar, 'OLSKToolbarJustify');
-		});
-		
-		it('classes OLSKCommonEdgeTop', function () {
-			browser.assert.hasClass(JBXPlayCloudToolbar, 'OLSKCommonEdgeTop');
-		});
-	
 	});
 
 	context('JBXPlayClearInboxButton', function test_JBXPlayClearInboxButton () {

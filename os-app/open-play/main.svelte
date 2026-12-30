@@ -17,12 +17,13 @@ const uSerial2 = function (inputData) {
 import JBXDocument from '../_shared/JBXDocument/main.js';
 import JBXSetting from '../_shared/JBXSetting/main.js';
 import JBXTransport from '../_shared/JBXTransport/main.js';
+import RSReplaced from '../_shared/RSReplaced/main.js';
 import JBXPlayLogic from './ui-logic.js';
 import OLSKThrottle from 'OLSKThrottle';
 import OLSKRemoteStorage from 'OLSKRemoteStorage';
 import OLSKObject from 'OLSKObject';
 import OLSKServiceWorker from 'OLSKServiceWorker';
-import RemoteStorage from 'remotestoragejs';
+import RSStorage from '../_shared/RSStorage/main.js';
 import OLSKString from 'OLSKString';
 import OLSKLanguageSwitcher from 'OLSKLanguageSwitcher';
 import OLSKQueue from 'OLSKQueue';
@@ -54,9 +55,9 @@ const mod = {
 		mod._ValueSettingsAll[param1] = param2;
 	},
 	
-	_ValueCloudToolbarHidden: true,
-
 	_ValueSaveDocumentThrottleMap: {},
+
+	_ValueReplaced: RSReplaced.RSReplacedList(),
 
 	_IsRunningDemo: false,
 
@@ -146,7 +147,8 @@ const mod = {
 			ParamSpecUI: OLSK_SPEC_UI(),
 		}));
 
-		if (mod._ValueZDRWrap.ZDRStorageProtocol === zerodatawrap.ZDRProtocolRemoteStorage()) {
+		// These put the login in a link, which only works for remoteStorage itself
+		if ([undefined, 'remotestorage'].includes(mod._ValueZDRWrap.ZDRStorageClient().backend)) {
 			outputData.push(...OLSKRemoteStorage.OLSKRemoteStorageRecipes({
 				ParamStorage: mod._ValueZDRWrap.ZDRStorageClient(),
 				OLSKLocalized,
@@ -289,11 +291,6 @@ const mod = {
 	
 	ControlInboxAdd (inputData) {
 		inputData.map(mod._OLSKCatalog.modPublic.OLSKCatalogInsert);
-	},
-	
-	_ControlHotfixUpdateInPlace(inputData) {
-		mod.ControlDocumentActivate(inputData);
-		mod._JBXPlayDetail.modPublic._JBXPlayDetailTriggerUpdate();
 	},
 	
 	ControlDocumentActivate(inputData) {
@@ -457,7 +454,7 @@ const mod = {
 	},
 
 	OLSKAppToolbarDispatchCloud () {
-		mod._ValueCloudToolbarHidden = !mod._ValueCloudToolbarHidden;
+		mod._ValueStorage.toggle();
 	},
 
 	OLSKAppToolbarDispatchLauncher () {
@@ -559,10 +556,23 @@ const mod = {
 	},
 
 	ZDRSchemaDispatchSyncUpdateDocument (inputData) {
-		mod._OLSKCatalog.modPublic.OLSKCatalogUpdate(inputData);
-		
-		if (!OLSK_SPEC_UI() && mod._OLSKCatalog.modPublic.OLSKCatalogDataItemSelected() && mod._OLSKCatalog.modPublic.OLSKCatalogDataItemSelected().JBXDocumentID === inputData.JBXDocumentID) {
-			mod._ControlHotfixUpdateInPlace(inputData);
+		const item = mod._OLSKCatalog.modPublic._OLSKCatalogDataItemsAll().find(function (e) {
+			return e.JBXDocumentID === inputData.JBXDocumentID;
+		});
+
+		if (!item) {
+			return mod.ZDRSchemaDispatchSyncCreateDocument(inputData);
+		}
+
+		// OLSKCollection keeps showing the objects it has until their order changes, so change the object itself
+		Object.keys(item).forEach(function (e) {
+			delete item[e];
+		});
+
+		mod._OLSKCatalog.modPublic.OLSKCatalogUpdate(Object.assign(item, inputData));
+
+		if (mod._OLSKCatalog.modPublic.OLSKCatalogDataItemSelected() === item) {
+			mod._OLSKCatalog.modPublic.OLSKCatalogSelect(item);
 		}
 	},
 
@@ -570,29 +580,58 @@ const mod = {
 		mod._OLSKCatalog.modPublic.OLSKCatalogRemove(inputData);
 	},
 
+	// rs.js keeps the version of the storage. Show it, and offer the one made here.
 	ZDRSchemaDispatchSyncConflictDocument (inputData) {
-		return setTimeout(async function () {
-			mod._OLSKCatalog.modPublic.OLSKCatalogUpdate(await mod._ValueZDRWrap.App.JBXDocument.JBXDocumentUpdate(OLSKRemoteStorage.OLSKRemoteStoragePostJSONParse(OLSKRemoteStorage.OLSKRemoteStorageChangeDelegateConflictSelectRecent(inputData))))
-		}, OLSK_SPEC_UI() ? 0 : 500);
+		const mine = inputData.oldValue || null;
+		const now = inputData.newValue || null;
+
+		if (!mine && !now) {
+			return;
+		}
+
+		const item = now || mine;
+
+		if (!now) {
+			mod.ZDRSchemaDispatchSyncDeleteDocument(item);
+		} else {
+			mod.ZDRSchemaDispatchSyncUpdateDocument(now);
+		}
+
+		mod._ValueReplaced = RSReplaced.RSReplacedAdd({
+			key: item.JBXDocumentID,
+			name: item.JBXDocumentName || OLSKString.OLSKStringSnippet(item.JBXDocumentNotes || '') || item.JBXDocumentURL,
+			mine,
+			now,
+		});
 	},
 
-	async OLSKCloudFormDispatchSubmit (inputData) {
-		const protocol = zerodatawrap.ZDRPreferenceProtocolConnect(inputData);
-		(zerodatawrap.ZDRPreferenceProtocolMigrate() ? await mod.DataStorageClient(protocol) : mod._ValueZDRWrap).ZDRCloudConnect(inputData);
+	async RSReplacedDispatchRestore (inputData) {
+		if (inputData.mine) {
+			mod.ZDRSchemaDispatchSyncUpdateDocument(await mod._ValueZDRWrap.App.JBXDocument.JBXDocumentUpdate(OLSKRemoteStorage.OLSKRemoteStoragePostJSONParse(inputData.mine)));
+		} else {
+			mod.ControlDocumentDiscard(inputData.now);
+		}
+
+		mod._ValueReplaced = RSReplaced.RSReplacedForget(inputData.key);
 	},
 
-	OLSKCloudDispatchRenew () {
-		mod._ValueZDRWrap.ZDRCloudReconnect(mod._ValueCloudIdentity);
+	RSReplacedDispatchForget (inputData) {
+		mod._ValueReplaced = RSReplaced.RSReplacedForget(inputData.key);
 	},
 
-	OLSKCloudStatusDispatchDisconnect () {
-		mod._ValueZDRWrap.ZDRCloudDisconnect();
-
+	// The storage widget disconnected, and rs.js emptied this browser.
+	RSStorageDispatchDisconnected () {
 		mod._ValueCloudIdentity = null;
+		mod._ValueCloudErrorText = null;
+		mod._ValueIsSyncing = false;
 
-		zerodatawrap.ZDRPreferenceProtocolClear();
+		mod._ValueReplaced.forEach(function (e) {
+			mod._ValueReplaced = RSReplaced.RSReplacedForget(e.key);
+		});
 
-		localStorage.clear();
+		mod._OLSKCatalog.modPublic._OLSKCatalogDataItemsAll().filter(function (e) {
+			return !e.$JBXDocumentIsInbox;
+		}).forEach(mod._OLSKCatalog.modPublic.OLSKCatalogRemove);
 	},
 
 	ZDRParamDispatchError (error) {
@@ -604,7 +643,9 @@ const mod = {
 	},
 
 	ZDRParamDispatchConnected (identity, token) {
-		mod._ValueCloudIdentity = identity;
+		// Not every storage has an address to show
+		mod._ValueCloudIdentity = identity === null ? null : (identity || 'connected');
+		mod._ValueCloudErrorText = null;
 		mod._ValueCloudToken = token;
 	},
 
@@ -624,35 +665,14 @@ const mod = {
 		mod._ValueIsSyncing = false;
 	},
 
-	OLSKCloudStatusDispatchSyncStart () {
-		if (mod._ValueZDRWrap.ZDRStorageProtocol !== zerodatawrap.ZDRProtocolRemoteStorage()) {
-			return;
-		}
-
-		mod._ValueZDRWrap.ZDRStorageClient().startSync();
-
-		mod.ZDRParamDispatchSyncDidStart();
-	},
-
-	OLSKCloudStatusDispatchSyncStop () {
-		if (mod._ValueZDRWrap.ZDRStorageProtocol !== zerodatawrap.ZDRProtocolRemoteStorage()) {
-			return;
-		}
-
-		mod._ValueZDRWrap.ZDRStorageClient().stopSync();
-	},
-
 	// SETUP
 
-	DataStorageClient (inputData) {
+	DataStorageClient () {
 		return zerodatawrap.ZDRWrap({
-			ZDRParamLibrary: (function() {
-				return RemoteStorage;
-			})(),
+			ZDRParamLibrary: mod._ValueStorage.library,
 			ZDRParamScopes: [{
 				ZDRScopeKey: 'App',
 				ZDRScopeDirectory: 'joybox',
-				ZDRScopeCreatorDirectory: 'rCreativ',
 				ZDRScopeSchemas: [
 					Object.assign(JBXDocument, {
 						ZDRSchemaDispatchSyncCreate: mod.ZDRSchemaDispatchSyncCreateDocument,
@@ -675,23 +695,17 @@ const mod = {
 	},
 
 	async SetupStorageClient() {
-		mod._ValueZDRWrap = await mod.DataStorageClient(zerodatawrap.ZDRPreferenceProtocol(zerodatawrap.ZDRProtocolRemoteStorage()));
+		mod._ValueStorage = RSStorage.RSStorageSetup({
+			callbackPath: window.OLSKCanonical('JBXPlayRoute'),
+			onClient (client) {
+				client.on('disconnected', mod.RSStorageDispatchDisconnected);
+			},
+		});
+
+		mod._ValueZDRWrap = await mod.DataStorageClient();
 	},
 
 	async SetupCatalog() {
-		if (zerodatawrap.ZDRPreferenceProtocolMigrate()) {
-			const client = await mod.DataStorageClient(zerodatawrap.ZDRPreferenceProtocolMigrate());
-
-			await Promise.all((await client.App.ZDRStoragePathsRecursive('/')).map(async function (e) {
-				await mod._ValueZDRWrap.App.ZDRStorageWriteObject(e, await client.App.ZDRStorageReadObject(e));
-				await client.App.ZDRStorageDeleteFile(e);
-			}));
-
-			zerodatawrap.ZDRPreferenceProtocolMigrateClear();
-
-			client.ZDRCloudDisconnect();
-		};
-
 		if (!(await mod._ValueZDRWrap.App.JBXDocument.JBXDocumentList()).map(mod._OLSKCatalog.modPublic.OLSKCatalogInsert).length) {
 			mod.OLSKCatalogDispatchQuantity(0);
 		}
@@ -749,12 +763,12 @@ onMount(mod.LifecycleModuleWillMount);
 import OLSKCatalog from 'OLSKCatalog';
 import JBXPlayListItem from '../sub-item/main.svelte';
 import JBXPlayDetail from '../sub-detail/main.svelte';
+import RSReplacedView from '../_shared/RSReplaced/main.svelte';
 import JBXPlayShare from '../sub-share/main.svelte';
 import OLSKTaxonomy from 'OLSKTaxonomy';
 import OLSKAppToolbar from 'OLSKAppToolbar';
 import OLSKServiceWorkerView from '../../node_modules/OLSKServiceWorker/main.svelte';
 import OLSKInstall from 'OLSKInstall';
-import OLSKCloud from 'OLSKCloud';
 import OLSKWebView from 'OLSKWebView';
 import OLSKModalView from 'OLSKModalView';
 import OLSKApropos from 'OLSKApropos';
@@ -872,25 +886,11 @@ import OLSKUIAssets from 'OLSKUIAssets';
 
 <footer class="JBXPlayViewportFooter OLSKMobileViewFooter">
 
-	{#if !mod._ValueCloudToolbarHidden }
-		<div class="JBXPlayCloudToolbar OLSKToolbar OLSKToolbarJustify OLSKCommonEdgeTop">
-			<div class="OLSKToolbarElementGroup">
-			</div>
-
-			<div class="OLSKToolbarElementGroup">
-				<OLSKCloud
-					OLSKCloudErrorText={ mod._ValueCloudErrorText }
-					OLSKCloudDispatchRenew={ mod.OLSKCloudDispatchRenew }
-					OLSKCloudFormDispatchSubmit={ mod.OLSKCloudFormDispatchSubmit }
-					OLSKCloudStatusIdentityText={ mod._ValueCloudIdentity }
-					OLSKCloudStatusIsSyncing={ mod._ValueIsSyncing }
-					OLSKCloudStatusDispatchSyncStart={ mod.OLSKCloudStatusDispatchSyncStart }
-					OLSKCloudStatusDispatchSyncStop={ mod.OLSKCloudStatusDispatchSyncStop }
-					OLSKCloudStatusDispatchDisconnect={ mod.OLSKCloudStatusDispatchDisconnect }
-					/>
-			</div>
-		</div>
-	{/if}
+	<RSReplacedView
+		RSReplacedItems={ mod._ValueReplaced }
+		RSReplacedDispatchRestore={ mod.RSReplacedDispatchRestore }
+		RSReplacedDispatchForget={ mod.RSReplacedDispatchForget }
+		/>
 
 	<OLSKAppToolbar
 		OLSKAppToolbarDispatchApropos={ mod.OLSKAppToolbarDispatchApropos }
@@ -915,7 +915,7 @@ import OLSKUIAssets from 'OLSKUIAssets';
 
 <OLSKModalView OLSKModalViewTitleText={ OLSKLocalized('OLSKAproposHeadingText') } bind:this={ mod._OLSKModalView } OLSKModalViewIsCapped={ true }>
 	<OLSKApropos
-		OLSKAproposFeedbackValue={ `javascript:window.location.href = window.atob('${ window.btoa(OLSKString.OLSKStringFormatted(window.atob('OLSK_APROPOS_FEEDBACK_EMAIL_SWAP_TOKEN'), 'ROCO_SHARED_PROJECT_ID_SWAP_TOKEN')) }')` }
+		OLSKAproposFeedbackValue={ 'OLSK_REPO_URL_SWAP_TOKEN/issues' }
 		/>
 </OLSKModalView>
 

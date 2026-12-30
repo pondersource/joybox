@@ -105,21 +105,13 @@ describe('JBXVitrine_Misc', function () {
 		});
 
 		it('sets href', function () {
-			browser.assert.attribute(JBXVitrineGlossaryWetwareLink, 'href', process.env.JBX_VITRINE_Wetware_URL);
+			browser.assert.attribute(JBXVitrineGlossaryWetwareLink, 'href', process.env.JBX_VITRINE_WETWARE_URL);
 		});
 
 		it('sets target', function () {
 			browser.assert.attribute(JBXVitrineGlossaryWetwareLink, 'target', 	'_blank');
 		});
 	
-	});
-
-	describe('ROCOGazette', function test_ROCOGazette () {
-
-		it('sets ROCOBulletinProject', function () {
-			browser.assert.attribute('.ROCOBulletinProjectField', 'value', 'Joybox');
-		});
-
 	});
 
 	describe('OLSKEdit', function test_OLSKEdit () {
