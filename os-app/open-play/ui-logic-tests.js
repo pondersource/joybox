@@ -609,3 +609,32 @@ describe('JBXPlayDocumentCount', function test_JBXPlayDocumentCount() {
 	});
 
 });
+
+describe('JBXPlayYouTube', function test_JBXPlayYouTube() {
+
+	it('throws if not string', function () {
+		throws(function () {
+			mod.JBXPlayYouTube(null);
+		}, /JBXErrorInputNotValid/);
+	});
+
+	it('gives the player and image of a video', function () {
+		[
+			'https://www.youtube.com/watch?v=oUFJJNQGwhk',
+			'https://youtube.com/watch?list=abc&v=oUFJJNQGwhk&t=4',
+			'https://m.youtube.com/shorts/oUFJJNQGwhk',
+			'https://youtu.be/oUFJJNQGwhk?t=4',
+		].forEach(function (e) {
+			deepEqual(mod.JBXPlayYouTube(e), {
+				JBXDocumentEmbedURL: 'https://www.youtube-nocookie.com/embed/oUFJJNQGwhk',
+				JBXDocumentImageURL: 'https://i.ytimg.com/vi/oUFJJNQGwhk/hqdefault.jpg',
+			});
+		});
+	});
+
+	it('is empty for other addresses', function () {
+		deepEqual(mod.JBXPlayYouTube('https://example.com/watch?v=oUFJJNQGwhk'), {});
+		deepEqual(mod.JBXPlayYouTube('https://www.youtube.com/@channel'), {});
+	});
+
+});

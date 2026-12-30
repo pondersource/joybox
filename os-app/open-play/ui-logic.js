@@ -162,7 +162,12 @@ const mod = {
 		} catch {};
 
 		if (Object.keys(metadata).length <= 1) {
-			Object.assign(metadata, OLSKDOM.OLSKDOMMetadata(await (await (debug.window || window).fetch('JBX_PLAY_PROXY_URL_TEMPLATE_SWAP_TOKEN' + inputData.JBXDocumentURL)).text(), debug));
+			if (!mod.JBXPlayProxy()) {
+				// Browsers may not read other sites, so without a proxy only YouTube can still get its player.
+				return Object.assign(inputData, mod.JBXPlayYouTube(inputData.JBXDocumentURL));
+			}
+
+			Object.assign(metadata, OLSKDOM.OLSKDOMMetadata(await (await (debug.window || window).fetch(mod.JBXPlayProxy() + inputData.JBXDocumentURL)).text(), debug));
 		}
 
 		if (!Object.keys(metadata).length) {
@@ -187,6 +192,24 @@ const mod = {
 			}, undefined),
 			JBXDocumentDidFetch: true,
 		});
+	},
+
+	JBXPlayYouTube (inputData) {
+		if (typeof inputData !== 'string') {
+			throw new Error('JBXErrorInputNotValid');
+		}
+
+		const match = inputData.match(/^https?:\/\/(?:[a-z]+\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})(?![\w-])/);
+
+		return !match ? {} : {
+			JBXDocumentEmbedURL: `https://www.youtube-nocookie.com/embed/${ match[1] }`,
+			JBXDocumentImageURL: `https://i.ytimg.com/vi/${ match[1] }/hqdefault.jpg`,
+		};
+	},
+
+	JBXPlayProxy () {
+		// Not a comparison, because Rollup would work that out before the token is swapped
+		return 'JBX_PLAY_PROXY_URL_TEMPLATE_SWAP_TOKEN'.replace(/^none$/, '');
 	},
 
 	JBXPlayCaptureAnchor () {

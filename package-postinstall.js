@@ -7,7 +7,8 @@
 			"from '../OLSKUIAssets/_OLSKInputClear.svg'": "from '../../../OLSKUIAssets/_OLSKInputClear.svg'",
 		},
 	})).forEach(function ([path, patches]) {
-		if (!require('fs').existsSync(path)) {
+		// OLSKHotfix knows an older rs.js than ours (vendor/)
+		if (path.includes('remotestoragejs') || !require('fs').existsSync(path)) {
 			return;
 		}
 		
@@ -28,4 +29,8 @@
 		'ROCORootLink',
 		'choices.js',
 	], require('path').join(__dirname, 'node_modules'), require('path').join(__dirname, 'os-app/_shared/__external'));
+})();
+
+(function RSStoragePostinstall() {
+	require('./os-app/_shared/RSStorage/copy-scripts.js')(__dirname);
 })();

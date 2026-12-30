@@ -1,21 +1,16 @@
 {
   "scripts": {
     "postinstall": "olsk-bundle tidy && node ./package-postinstall.js",
-    
-    "setup": "npm install --no-save && olsk-bundle",
-    
+    "setup": "npm ci --ignore-scripts && npm run postinstall && node -e \"const f=require('fs');f.existsSync('.env')||f.copyFileSync('.env-sample','.env')\"",
     "start": "olsk-express",
-
     "test": "olsk-spec",
-
     "build": "olsk-rollup",
-    "watch": "olsk-rollup-watch"
+    "watch": "olsk-rollup-watch",
+    "export": "node tools/static-export.js dist"
   },
   "dependencies": {
     "OLSKPithVitrine": "olsk/OLSKPithVitrine",
-
     "OLSKPithGuide": "olsk/OLSKPithGuide",
-
     "OLSKPithApp": "olsk/OLSKPithApp",
     "OLSKCatalog": "olsk/OLSKCatalog",
     "OLSKQueue": "olsk/OLSKQueue",
@@ -26,18 +21,21 @@
     "OLSKWash": "olsk/OLSKWash",
     "OLSKMoment": "olsk/OLSKMoment",
     "OLSKTaxonomy": "olsk/OLSKTaxonomy",
-
-    "svelte-dragdroplist": "rosano/svelte-dragdroplist",
     "clipboard": "latest",
-
     "OLSKRobots": "olsk/OLSKRobots",
-
-    "OLSKServiceWorker": "olsk/OLSKServiceWorker"
+    "OLSKServiceWorker": "olsk/OLSKServiceWorker",
+    "remotestoragejs": "file:vendor/remotestoragejs-2.0.0-beta.10-pondersource.15.tgz",
+    "remotestorage-widget": "file:vendor/remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz"
   },
   "devDependencies": {
     "OLSKPithToolchain": "olsk/OLSKPithToolchain",
     "OLSKRollupScaffold": "olsk/OLSKRollupScaffold",
     "node-fetch": "2.x",
     "jsdom": "21.x"
+  },
+  "overrides": {
+    "magic-string": "0.30.21",
+    "get-intrinsic": "1.3.0",
+    "remotestoragejs": "$remotestoragejs"
   }
 }

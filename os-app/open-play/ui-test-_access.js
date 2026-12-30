@@ -25,7 +25,6 @@ Object.entries({
 
 	JBXPlayViewportFooter: '.JBXPlayViewportFooter',
 	
-	JBXPlayCloudToolbar: '.JBXPlayCloudToolbar',
 	
 	JBXPlayShareModal: '.OLSKModalView .JBXPlayShare',
 }).map(function (e) {
@@ -82,8 +81,8 @@ describe('JBXPlay_Access', function () {
 		browser.assert.elements(JBXPlayViewportFooter, 1);
 	});
 
-	it('hides JBXPlayCloudToolbar', function () {
-		browser.assert.elements(JBXPlayCloudToolbar, 0);
+	it('hides RSStorage', function () {
+		browser.assert.elements('.RSStorage[hidden]', 1);
 	});
 
 	it('shows OLSKAppToolbar', function () {
@@ -160,12 +159,8 @@ describe('JBXPlay_Access', function () {
 			return browser.pressButton('.OLSKAppToolbarCloudButton');
 		});
 
-		it('shows JBXPlayCloudToolbar', function () {
-			browser.assert.elements(JBXPlayCloudToolbar, 1);
-		});
-
-		it('shows OLSKCloud', function () {
-			browser.assert.elements('.OLSKCloud', 1);
+		it('shows RSStorage', function () {
+			browser.assert.elements('.RSStorage:not([hidden])', 1);
 		});
 	
 	});

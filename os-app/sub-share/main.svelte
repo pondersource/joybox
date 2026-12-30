@@ -58,7 +58,7 @@ $: {
 }
 
 import Clipboard from 'clipboard';
-import DragDrop from "svelte-dragdroplist";
+import DragDrop from "../_shared/JBXDragList/main.svelte";
 import JBXPlayListItem from '../sub-item/main.svelte';
 </script>
 
