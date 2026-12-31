@@ -1,7 +1,11 @@
 name: Publish the site
 
-# Only by hand: see REDISTRIBUTION.md for what has to be settled first.
+# A pull request only builds the site; a push to master publishes it.
 on:
+  pull_request:
+  push:
+    branches:
+      - master
   workflow_dispatch:
 
 permissions:
@@ -10,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
   cancel-in-progress: false
 
 jobs:
@@ -48,16 +52,21 @@ jobs:
         working-directory: atomic-sdk-source/browser
       - run: node atomic-storage-source/scripts/build-atomic-sdk.mjs atomic-sdk-source dist/atomic-sdk
 
-      - name: Add the domain
+      - name: Add the domain and the license
         run: |
+          test -s dist/atomic-sdk/index.mjs
+          cp LICENSE dist/LICENSE.txt
+          cp REDISTRIBUTION.md dist/REDISTRIBUTION.txt
           echo 'joybox.pondersource.com' > dist/CNAME
           touch dist/.nojekyll
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-24.04
     environment:
