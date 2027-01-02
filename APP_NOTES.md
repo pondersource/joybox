@@ -4,9 +4,10 @@ What is specific to this app. The rules that all our forks share are in
 [AGENTS.md](AGENTS.md).
 
 - **Upstream:** [rosano/joybox](https://github.com/rosano/joybox)
-- **Live site:** none yet. `.github/workflows/pages.yml` can publish it at
-  `joybox.pondersource.com`, but only when someone starts it by hand. See
-  [REDISTRIBUTION.md](REDISTRIBUTION.md) for what has to be settled first.
+- **Live site:** <https://joybox.pondersource.com>, published on every push to
+  `master` (`.github/workflows/pages.yml`). The Atomic SDK is built there, so a
+  local export does not have it.
+- **Licenses:** [REDISTRIBUTION.md](REDISTRIBUTION.md)
 
 ## Commands
 

@@ -4,12 +4,16 @@
 `ba3b36f`, "update license to AGPL"). Before that the project used a modified
 Hippocratic license.
 
-## Not settled yet
+## Packages by the author of Joybox
 
-The built site contains code from packages that have no license file and no
-license in their `package.json`: the `OLSK*`, `ROCO*` and `SWARLink` packages,
-and the `launchlet` build that `package.json` installs. They come from the same
-author as Joybox. Until the author has added a license, don't publish the site.
+Some packages that are built into the site have no license file and no license in
+their `package.json`: the `OLSK*` packages, `ROCOGlossary`, `ROCORootLink`,
+`SWARLink` and `launchlet`. Their author, Rosano, who also made Joybox, gave Ponder
+Source permission to use them under the GNU AGPL version 3. That was in a private
+conversation, on 31 December 2026.
+
+`package-lock.json` names the exact commit or version of each package. If a new
+package without a license is added, it needs permission too.
 
 ## Parts with their own license
 
